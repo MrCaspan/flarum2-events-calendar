@@ -16,6 +16,7 @@ Turn discussions into events. Discussions in your events tag get a date, show up
   - members can ask to join, and the host approves
   - **wait list** in order, and the host moves people in when a spot opens. Wait lists can be switched off for the whole forum (admin) or for one event (host).
   - notes after names (host only), and a host menu to approve, move, or remove people
+  - **reminder emails**: the host clicks the envelope to email everyone who hasn't confirmed yet, after a confirm window that lists who will get it. On by default; can be switched off in the admin.
 - **Schedule Next**: the host creates the next event in one click (+1 to +4 weeks), copying the title, tags, first post, attendee list and wait list.
 - **Notifications and emails** for invites, replies, requests and drop-outs (members choose alert and/or email).
 - **Optional required date**: turn on "Every event must have a date and time" and a discussion in the events tag can't be posted without one.

@@ -7,6 +7,7 @@ import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import extractText from 'flarum/common/utils/extractText';
 import stringToColor from 'flarum/common/utils/stringToColor';
 import GameSettingsModal from './GameSettingsModal';
+import RemindModal from './RemindModal';
 import { loadGame, gameAction, searchMembers } from '../utils/gameApi';
 import { bumpGameVersion } from '../utils/gameVersion';
 
@@ -52,20 +53,43 @@ export default class GamePlayers extends Component {
     this.redraw();
   }
 
+  /** Resolves true if the action went through. */
   async act(body) {
-    if (this.busy) return;
+    if (this.busy) return false;
     this.busy = true;
     this.redraw();
 
     try {
       this.game = await gameAction(this.discussionId(), body);
+      return true;
     } catch (e) {
       // app.request already shows the error; reload in case the list moved on.
       this.load();
+      return false;
     } finally {
       this.busy = false;
       this.redraw();
     }
+  }
+
+  /** Members with a seat who haven't said yes yet (guests have no email, so they're left out). */
+  unconfirmed(game) {
+    return (game.players || []).filter((p) => (p.status === 'invited' || p.status === 'offered') && p.user && !p.user.guest);
+  }
+
+  /** Ask the host first (modal), then email a reminder to everyone who hasn't confirmed. */
+  remind() {
+    const people = this.unconfirmed(this.game);
+    if (!people.length) return;
+
+    app.modal.show(RemindModal, {
+      discussion: this.attrs.discussion,
+      people,
+      onsent: (game) => {
+        this.game = game;
+        this.redraw();
+      },
+    });
   }
 
   openSettings() {
@@ -124,6 +148,16 @@ export default class GamePlayers extends Component {
           </h3>
           <span className="GamePlayers-count">{t('count', { taken: seated.length, seats: game.seats })}</span>
           {this.minPlayersNote(game, confirmed)}
+          {game.isHost && !game.started && app.forum.attribute('eventsCalendar.remindersEnabled') !== false && this.unconfirmed(game).length > 0 && (
+            <Button
+              className="Button Button--icon Button--flat GamePlayers-remind"
+              icon="fas fa-envelope"
+              onclick={this.remind.bind(this)}
+              disabled={this.busy}
+              title={extractText(t('host_menu.remind'))}
+              aria-label={extractText(t('host_menu.remind'))}
+            />
+          )}
           {game.isHost && (
             <Button className="Button Button--icon Button--flat GamePlayers-settings" icon="fas fa-cog" onclick={this.openSettings.bind(this)} aria-label={extractText(t('settings_title'))} />
           )}

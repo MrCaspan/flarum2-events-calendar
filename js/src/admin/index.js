@@ -108,6 +108,21 @@ export const extend = [
       );
     })
     .customSetting(function () {
+      const setting = this.setting(SETTING + 'reminders_enabled');
+      const raw = setting();
+      // On unless it has been switched off.
+      const on = !['0', 0, false, 'false'].includes(raw);
+
+      return (
+        <div className="Form-group EventsCalendar-setting">
+          <Switch state={on} onchange={(value) => setting(value ? '1' : '0')}>
+            {t('reminders_enabled')}
+          </Switch>
+          <p className="helpText">{t('reminders_enabled_help')}</p>
+        </div>
+      );
+    })
+    .customSetting(function () {
       return (
         <div className="Form-group EventsCalendar-setting EventsCalendar-words">
           <label>{t('words_heading')}</label>

@@ -14,6 +14,7 @@ const ICONS = {
   approved_waitlist: 'fas fa-list-ol',
   expired: 'far fa-clock',
   expired_host: 'far fa-clock',
+  reminder: 'fas fa-bell',
 };
 
 export default class GameNotification extends Notification {

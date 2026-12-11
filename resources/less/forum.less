@@ -296,8 +296,17 @@
     }
   }
 
+  // The envelope sits just left of the gear; whichever comes first takes the push right.
+  &-remind {
+    margin-left: auto;
+  }
+
   &-settings {
     margin-left: auto;
+  }
+
+  &-remind + &-settings {
+    margin-left: 0;
   }
 
   // Same look as the "Players List" title.
@@ -509,11 +518,19 @@
       color: #fff;
     }
 
+    // "…" sits on the baseline, so its dots look low: lift them to the middle.
+    // No letter-spacing, which would add space after the last dot and push it left.
     &--invited,
     &--waitlist {
       min-width: 30px;
       justify-content: center;
-      letter-spacing: 0.1em;
+      letter-spacing: 0;
+      padding-bottom: 0;
+
+      // Only the host sees a "…" pill (a dropdown button); others see "TBD" or nothing.
+      .Button-label {
+        transform: translateY(-3px);
+      }
     }
 
     &--offered {
@@ -807,6 +824,44 @@
 }
 
 // Settings dialog buttons bottom-right, like the Edit date dialog.
+.RemindModal .Modal-body {
+  .RemindModal-intro {
+    margin: 0 0 12px;
+  }
+
+  .RemindModal-list {
+    list-style: none;
+    margin: 0;
+    padding: 10px 14px;
+    max-height: 240px;
+    overflow-y: auto;
+    background: var(--control-bg);
+    border-radius: var(--border-radius);
+
+    li {
+      padding: 3px 0;
+      font-weight: 600;
+    }
+
+    .fas {
+      color: var(--muted-color);
+      margin-right: 6px;
+    }
+  }
+
+  .RemindModal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+
+    .Button {
+      width: auto;
+      margin: 0;
+    }
+  }
+}
+
 .GameSettingsModal .Modal-body .GameSettingsModal-actions {
   display: flex;
   justify-content: flex-end;

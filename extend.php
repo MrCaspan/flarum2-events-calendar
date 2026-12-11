@@ -53,6 +53,8 @@ return [
         ->serializeToForum('eventsCalendar.goMessage', 'mrcaspan-events-calendar.go_message', 'strval')
         ->default('mrcaspan-events-calendar.waitlist_enabled', true)
         ->serializeToForum('eventsCalendar.waitlistEnabled', 'mrcaspan-events-calendar.waitlist_enabled', 'boolval')
+        ->default('mrcaspan-events-calendar.reminders_enabled', true)
+        ->serializeToForum('eventsCalendar.remindersEnabled', 'mrcaspan-events-calendar.reminders_enabled', 'boolval')
         // The forum's own words ("Event", "Attendee", "Spot", ...), as one object.
         ->serializeToForum(
             'eventsCalendar.words',

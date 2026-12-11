@@ -214,6 +214,7 @@ class GameService
             // ---- host management
             'invite' => $this->invite($actor, $discussion, $game, $isHost, (int) ($input['userId'] ?? 0), ! empty($input['toWaitlist'])),
             'addGuest' => $this->addGuest($discussion, $game, $isHost, (string) ($input['guestName'] ?? ''), ! empty($input['toWaitlist'])),
+            'remind' => $this->remind($actor, $discussion, $isHost),
             default => $this->hostAction($actor, $discussion, $game, $isHost, $action, $input),
         };
 
@@ -414,6 +415,39 @@ class GameService
 
         $row->offer_expires_at = null;
         $row->save();
+    }
+
+    /**
+     * Send a reminder (email + alert) to every member who has a seat but hasn't
+     * confirmed yet. Guests have no account, so they're skipped.
+     */
+    protected function remind(User $actor, Discussion $discussion, bool $isHost): void
+    {
+        $this->requireHost($isHost);
+
+        if (! (bool) $this->settings->get('mrcaspan-events-calendar.reminders_enabled', true)) {
+            $this->fail('reminders_off');
+        }
+
+        $eventAt = $this->eventAt($discussion);
+        if ($eventAt && $eventAt->isPast()) {
+            $this->fail('event_started');
+        }
+
+        $users = GamePlayer::with('user')
+            ->where('discussion_id', $discussion->id)
+            ->whereIn('status', ['invited', 'offered'])
+            ->whereNotNull('user_id')
+            ->get()
+            ->map(fn (GamePlayer $p) => $p->user)
+            ->filter()
+            ->all();
+
+        if (! $users) {
+            $this->fail('nobody_to_remind');
+        }
+
+        $this->notify($discussion, $users, 'reminder', $actor);
     }
 
     protected function hostAction(User $actor, Discussion $discussion, Game $game, bool $isHost, string $action, array $input): void
